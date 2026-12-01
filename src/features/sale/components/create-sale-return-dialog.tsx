@@ -75,6 +75,7 @@ export function CreateSaleReturnDialog({ companyId, sale }: { companyId: string;
       .map(([saleItemId, qty]) => {
         const saleItem = itemsById.get(saleItemId)!;
         return {
+          saleItemId,
           productId: saleItem.productId,
           variantId: saleItem.variantId ?? undefined,
           quantity: Number(qty),

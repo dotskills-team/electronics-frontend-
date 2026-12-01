@@ -20,7 +20,6 @@ import { formatDate } from "@/lib/formatters/date";
 
 import { useCurrentCompany } from "@/features/company/hooks/use-current-company";
 import { useListLocationsQuery } from "@/features/location/api/location.api";
-import { useListCustomersQuery } from "@/features/customer/api/customer.api";
 import { useGetSaleQuery, useListSaleReturnsQuery } from "@/features/sale/api/sale.api";
 import { SaleItemWarranty } from "@/features/sale/components/sale-item-warranty";
 import { VoidSaleDialog } from "@/features/sale/components/void-sale-dialog";
@@ -39,14 +38,13 @@ export default function SaleDetailPage() {
     { skip: !companyId },
   );
   const { data: locations } = useListLocationsQuery(companyId ?? "", { skip: !companyId });
-  const { data: customers } = useListCustomersQuery(companyId ?? "", { skip: !companyId });
   const { data: returns } = useListSaleReturnsQuery(
     { companyId: companyId ?? "", saleId: params.id },
     { skip: !companyId },
   );
 
   const location = locations?.find((l) => l.id === sale?.locationId);
-  const customer = customers?.find((c) => c.id === sale?.customerId);
+  const customer = sale?.customer ?? null;
 
   return (
     <CompanyPermissionGate permission={COMPANY_PERMISSIONS.SALE_READ} fallback={<PermissionDenied />}>

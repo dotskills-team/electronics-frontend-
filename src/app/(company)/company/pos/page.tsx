@@ -26,9 +26,11 @@ import {
 
 import { useCurrentCompany } from "@/features/company/hooks/use-current-company";
 import { useAssignedLocations } from "@/features/location/hooks/use-assigned-locations";
-import { useListCustomersQuery } from "@/features/customer/api/customer.api";
+import { useGetCustomerQuery } from "@/features/customer/api/customer.api";
+import { CustomerPicker } from "@/features/customer/components/customer-picker";
 import { useGetCompanySettingsQuery } from "@/features/company-settings/api/company-settings.api";
 import { useListUnitsQuery } from "@/features/unit/api/unit.api";
+import { ReportLinkButton } from "@/features/reporting/components/report-link-button";
 import { useCart } from "@/features/pos/hooks/use-cart";
 import { useTender } from "@/features/pos/hooks/use-tender";
 import { useOnlineStatus } from "@/features/pos/hooks/use-online-status";
@@ -39,6 +41,7 @@ import { PosCart } from "@/features/pos/components/pos-cart";
 import { PosQuickCustomerDialog } from "@/features/pos/components/pos-quick-customer-dialog";
 import type { Product } from "@/types/product";
 import type { ProductVariant } from "@/types/product-variant";
+import { PosQuickPicks } from "@/features/pos/components/pos-quick-picks";
 import { TenderSection } from "@/features/pos/components/tender-section";
 import { useCreateSaleMutation } from "@/features/sale/api/sale.api";
 import { useMyOpenSession } from "@/features/cash-drawer/hooks/use-my-open-session";
@@ -65,12 +68,18 @@ export default function PosPage() {
   const [selectedLocationId, setSelectedLocationId] = useState<string | null>(null);
   const locationId = selectedLocationId ?? salesLocations[0]?.id ?? "";
 
-  const { data: customers } = useListCustomersQuery(companyId ?? "", { skip: !companyId });
   const { data: settings } = useGetCompanySettingsQuery(companyId ?? "", { skip: !companyId });
   const { data: units } = useListUnitsQuery(companyId ?? "", { skip: !companyId });
 
   const [customerId, setCustomerId] = useState(NO_CUSTOMER);
-  const customer = customers?.find((c) => c.id === customerId);
+  // Only the selected customer is fetched (fresh, so the due-limit check uses
+  // the current balance) — the full customer list is never downloaded.
+  const { data: customer } = useGetCustomerQuery(
+    { companyId: companyId ?? "", id: customerId },
+    { skip: !companyId || customerId === NO_CUSTOMER },
+  );
+  // A WHOLESALE customer gets wholesale prices on every cart line (same rule as the server).
+  const isWholesaleCustomer = customer?.customerType === "WHOLESALE";
 
   const [saleDiscountInput, setSaleDiscountInput] = useState("");
   const saleDiscountAmount = Number(saleDiscountInput) || 0;
@@ -85,7 +94,7 @@ export default function PosPage() {
     updateUnit,
     removeLine,
     clear: clearCart,
-  } = useCart();
+  } = useCart(isWholesaleCustomer);
   const tender = useTender();
 
   // A hasVariants product never adds straight to the cart — it opens this
@@ -205,8 +214,15 @@ export default function PosPage() {
     <CompanyPermissionGate permission={COMPANY_PERMISSIONS.SALE_CREATE} fallback={<PermissionDenied />}>
       {/* <PageHeader title={t("title")} description={t("description")} /> */}
 
-      <div className="grid gap-3 px-3 py-2 lg:grid-cols-[minmax(0,1fr)_20.5rem] lg:items-start xl:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="grid min-h-full gap-3 bg-gradient-to-br from-sky-50 via-violet-50 to-amber-50 px-3 py-3 dark:from-sky-950/30 dark:via-violet-950/20 dark:to-amber-950/20 lg:grid-cols-[minmax(0,1fr)_20.5rem] lg:items-start xl:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="min-w-0 space-y-2">
+          <div className="flex flex-wrap gap-2 rounded-2xl border border-white/70 bg-white/70 p-2 shadow-sm backdrop-blur dark:border-white/10 dark:bg-white/5">
+            <ReportLinkButton report="saleRegister" newTab />
+            <ReportLinkButton report="purchaseRegister" newTab />
+            <ReportLinkButton report="profitReport" newTab />
+            <ReportLinkButton report="stockReport" newTab />
+            <ReportLinkButton report="duePayableLedger" newTab />
+          </div>
           {!isOnline && (
             <Alert variant="destructive" className="px-2.5 py-1.5 text-xs">
               <AlertTitle>{t("offline.badge")}</AlertTitle>
@@ -214,18 +230,18 @@ export default function PosPage() {
             </Alert>
           )}
           {!openCashDrawerSession && (
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 rounded-md border border-border bg-muted/40 px-2.5 py-1.5 text-xs">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 rounded-xl border border-amber-300 bg-amber-100/80 px-3 py-2 text-xs text-amber-900 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-200">
               <span className="font-medium">{tCashDrawer("posNudge.title")}</span>
-              <span className="text-muted-foreground">{tCashDrawer("posNudge.description")}</span>
+              <span className="opacity-80">{tCashDrawer("posNudge.description")}</span>
               <Link href="/company/cash-drawer" className="font-medium underline">
                 {tCashDrawer("posNudge.link")}
               </Link>
             </div>
           )}
 
-          <div className="flex flex-col gap-2 lg:flex-row lg:items-end lg:justify-between">
+          <div className="flex flex-col gap-2 rounded-2xl border border-sky-200 bg-white/80 p-2.5 shadow-sm dark:border-sky-900 dark:bg-card/80 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-xs lg:w-44 lg:shrink-0">
-            <label className="mb-0.5 block text-xs font-medium text-muted-foreground">{t("location")}</label>
+            <label className="mb-0.5 block text-xs font-semibold text-sky-700 dark:text-sky-300">{t("location")}</label>
             <Select value={locationId} onValueChange={setSelectedLocationId}>
               <SelectTrigger className="w-full text-xs lg:h-8">
                 <SelectValue placeholder={t("locationPlaceholder")} />
@@ -254,15 +270,9 @@ export default function PosPage() {
 
           <ProductSearchInput
             companyId={companyId ?? ""}
+            locationId={locationId}
             onSelectProduct={handleSelectProduct}
             barcodeEnabled={settings?.enableBarcode ?? true}
-          />
-
-          <VariantSelectDialog
-            companyId={companyId ?? ""}
-            product={variantPickerProduct}
-            onOpenChange={(open) => !open && setVariantPickerProduct(null)}
-            onSelectVariant={handleSelectVariant}
           />
 
           <PosCart
@@ -275,10 +285,25 @@ export default function PosPage() {
             onUpdateUnit={updateUnit}
             onRemove={removeLine}
           />
+
+          {companyId && locationId && (
+            <PosQuickPicks
+              companyId={companyId}
+              locationId={locationId}
+              onSelectProduct={(product) => handleSelectProduct(product)}
+            />
+          )}
+
+          <VariantSelectDialog
+            companyId={companyId ?? ""}
+            product={variantPickerProduct}
+            onOpenChange={(open) => !open && setVariantPickerProduct(null)}
+            onSelectVariant={handleSelectVariant}
+          />
         </div>
 
         <div className="space-y-2 lg:sticky lg:top-2">
-          <Card size="sm">
+          <Card size="sm" className="rounded-2xl border-t-4 border-t-violet-500 shadow-md">
             <CardContent className="space-y-1 text-xs">
               <div className="flex justify-between">
                 <span className="text-muted-foreground">{t("summary.subtotal")}</span>
@@ -312,7 +337,7 @@ export default function PosPage() {
                   </span>
                 </div>
               )}
-              <div className="flex justify-between border-t border-border pt-1.5 text-base font-semibold">
+              <div className="flex items-center justify-between rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-3 py-2.5 text-lg font-bold text-white shadow-sm">
                 <span>{t("summary.total")}</span>
                 <span className="tabular-nums">
                   ৳ {totalAmount.toLocaleString("en-BD")}
@@ -320,21 +345,16 @@ export default function PosPage() {
               </div>
 
               <div className="pt-1.5">
-                <label className="mb-0.5 block text-xs font-medium text-muted-foreground">{t("customer.label")}</label>
+                <label className="mb-0.5 block text-xs font-semibold text-violet-700 dark:text-violet-300">{t("customer.label")}</label>
                 <div className="flex items-center gap-1.5">
-                  <Select value={customerId} onValueChange={setCustomerId}>
-                    <SelectTrigger className="w-full text-xs">
-                      <SelectValue placeholder={t("customer.placeholder")} />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value={NO_CUSTOMER}>{t("customer.none")}</SelectItem>
-                      {(customers ?? []).map((c) => (
-                        <SelectItem key={c.id} value={c.id}>
-                          {c.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  {companyId && (
+                    <CustomerPicker
+                      companyId={companyId}
+                      value={customerId === NO_CUSTOMER ? "" : customerId}
+                      onChange={(id) => setCustomerId(id || NO_CUSTOMER)}
+                      placeholder={t("customer.placeholder")}
+                    />
+                  )}
                   {companyId && (
                     <PosQuickCustomerDialog companyId={companyId} onCreated={setCustomerId} />
                   )}
@@ -346,11 +366,16 @@ export default function PosPage() {
                     })}
                   </p>
                 )}
+                {isWholesaleCustomer && (
+                  <p className="mt-1 inline-flex rounded bg-blue-500/10 px-1.5 py-0.5 text-[11px] font-medium text-blue-700 dark:text-blue-300">
+                    {t("customer.wholesalePricing")}
+                  </p>
+                )}
               </div>
             </CardContent>
           </Card>
 
-          <Card size="sm">
+          <Card size="sm" className="rounded-2xl border-t-4 border-t-emerald-500 shadow-md">
             <CardContent>
               <TenderSection
                 lines={tender.lines}
@@ -364,7 +389,9 @@ export default function PosPage() {
             </CardContent>
           </Card>
 
-          <Button className="w-full text-sm" size="lg" disabled={!canSubmit || isLoading} onClick={handleCompleteSale}>
+          <Button
+            className="h-12 w-full rounded-xl bg-gradient-to-r from-emerald-700 to-teal-700 text-base font-bold text-white shadow-lg shadow-emerald-600/25 hover:from-emerald-800 hover:to-teal-800"
+            size="lg" disabled={!canSubmit || isLoading} onClick={handleCompleteSale}>
             {isLoading && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}
             {t("submit.button")}
           </Button>

@@ -114,11 +114,13 @@ export default function PurchaseRegisterReportPage() {
         {data?.summary && (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <StatCard
+              tone="violet"
               label={t("purchaseRegister.summary.activeOrdersCount")}
               value={data.summary.activeOrdersCount}
               icon={ClipboardList}
             />
             <StatCard
+              tone="amber"
               label={t("purchaseRegister.summary.totalOrderedValue")}
               value={Number(data.summary.totalOrderedValue).toLocaleString()}
               icon={Wallet}

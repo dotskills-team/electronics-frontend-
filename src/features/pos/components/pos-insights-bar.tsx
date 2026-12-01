@@ -86,6 +86,12 @@ const TONES = {
   success: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400",
 } as const;
 
+const CARD_TONES = {
+  primary: "border-sky-200 bg-sky-50 dark:border-sky-900 dark:bg-sky-950/40",
+  warning: "border-amber-300 bg-amber-50 dark:border-amber-800 dark:bg-amber-950/40",
+  success: "border-emerald-200 bg-emerald-50 dark:border-emerald-900 dark:bg-emerald-950/40",
+} as const;
+
 function InsightButton({
   icon: Icon,
   label,
@@ -109,11 +115,11 @@ function InsightButton({
       type="button"
       onClick={onClick}
       className={cn(
-        "relative flex min-w-0 flex-col items-center gap-1.5 rounded-xl border bg-card p-2.5 text-center shadow-xs transition-colors",
-        "hover:bg-accent/60 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
+        "relative flex min-w-0 flex-col items-center gap-1.5 rounded-xl border p-2.5 text-center shadow-xs transition-all",
+        "hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
         "sm:flex-row sm:gap-3 sm:p-3 sm:text-left",
         "lg:gap-2 lg:px-2 lg:py-1.5 lg:pr-2.5",
-        alert ? "border-amber-500/40" : "border-border",
+        CARD_TONES[tone],
       )}
     >
       <span className={cn("grid size-9 shrink-0 place-items-center rounded-lg sm:size-10 lg:size-7", TONES[tone])}>

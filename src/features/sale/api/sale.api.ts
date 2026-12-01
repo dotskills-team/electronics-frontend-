@@ -44,7 +44,8 @@ export interface CreateSaleResult {
 export interface CreateSaleReturnPayload {
   reason: string;
   refundAmount?: number;
-  items: { productId: string; variantId?: string; quantity: number }[];
+  /** `saleItemId` names the exact sale line (needed when one product was sold on several lines, e.g. by Packet and by Piece). */
+  items: { saleItemId?: string; productId: string; variantId?: string; quantity: number }[];
 }
 
 /** `companies/:companyId/sales` — paginated (backend Frontend Phase 3 addition, mirrors PurchaseOrder/StockTransfer's shape). */

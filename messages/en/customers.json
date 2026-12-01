@@ -59,6 +59,14 @@
       "addressPlaceholder": "Optional address",
       "customerType": "Type",
       "dueBalanceNote": "Due balance is tracked automatically from sales and payments — it can't be set here."
+    },
+    "picker": {
+      "searchPlaceholder": "Search customer by name or phone…",
+      "noResults": "No customer found",
+      "loading": "Searching…",
+      "clear": "Clear customer",
+      "moreResults": "Showing {shown} of {total} — type more to narrow down",
+      "searchList": "Search by name, phone or email"
     }
   }
 }

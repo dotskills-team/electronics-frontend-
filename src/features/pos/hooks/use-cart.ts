@@ -1,25 +1,38 @@
 import { useState } from "react";
 
 import { formatVariantLabel } from "@/features/product/lib/format-variant-label";
-import type { Product } from "@/types/product";
+import { unitPrice, type UnitOption } from "@/features/product/lib/product-units";
+import type { Product, ProductUnit } from "@/types/product";
 import type { ProductVariant } from "@/types/product-variant";
 
 export interface CartLine {
   productId: string;
   productName: string;
+  imageUrl?: string | null;
   sku: string;
   sellByWeight: boolean;
-  /** The Product's own base unit (e.g. "Piece") — needed so `pos-cart.tsx` can look up which other Units this line is allowed to switch to (only ones that convert directly to this). */
+  /** The Product's own base unit (e.g. "Piece") — with `productUnits`, decides which units this line may switch to. */
   baseUnitId: string;
-  /** salePrice per ONE of the Product's base unit, captured at add-time — the anchor `updateUnit` rescales from whenever the cashier switches this line's unit. Never itself shown to the cashier; `unitPrice` (below) is. */
+  /** The product's own units (e.g. "Packet = 100", with its own prices). */
+  productUnits: ProductUnit[];
+  /** Price per ONE base unit (the variant's, for a variant line). */
   baseSalePrice: number;
+  /** Base-unit wholesale price; always null on a variant line (wholesale prices are per product). */
+  baseWholesalePrice: number | null;
+  /** The selected unit, as offered by productUnitOptions() — the base unit by default. */
+  unit: Pick<UnitOption, "factor" | "isBase" | "salePrice" | "wholesalePrice">;
+  /**
+   * Price per ONE of the selected unit — derived, never stored: always
+   * unitPrice(line, wholesale) from product-units.ts, the same rule the
+   * server applies, so the cart total always equals the sale total.
+   */
   unitPrice: number;
   quantity: number;
   discountAmount: number;
   variantId?: string;
   /** "Red / S" — undefined for a non-variant line, so `pos-cart.tsx` can decide whether to render the sub-label at all. */
   variantLabel?: string;
-  /** Undefined = the Product's own base unit (the common case, unchanged from before this feature). Set only when the cashier explicitly switches this line to a different Unit (e.g. "Carton"). */
+  /** Undefined = the Product's own base unit. Set when the cashier switches this line to another unit (e.g. "Packet"). */
   unitId?: string;
   unitLabel?: string;
   /** Free-text serial/IMEI captured at sale time — a manual note only, never validated or checked for uniqueness. */
@@ -29,47 +42,62 @@ export interface CartLine {
   warrantyType: "WARRANTY" | "GUARANTEE";
 }
 
+type StoredLine = Omit<CartLine, "unitPrice">;
+
+const BASE_UNIT: StoredLine["unit"] = { factor: 1, isBase: true, salePrice: null, wholesalePrice: null };
+
 /**
  * Local component state, not Redux — the cart only ever exists for the
- * duration of one POS session and is never read anywhere else, matching
- * Section ১২.৭'s optimistic-UI intent: adding a product updates this
- * state (and therefore the screen) instantly, with no network round-trip.
- * A scanned/re-selected weight-based product always gets its own new
- * line (each weigh-in is a distinct measurement); a non-weight product
- * already in the cart just has its quantity incremented.
+ * duration of one POS session and is never read anywhere else. A
+ * scanned/re-selected weight-based product always gets its own new line
+ * (each weigh-in is a distinct measurement); a non-weight product already
+ * in the cart (same variant, same unit) just has its quantity incremented.
+ *
+ * `wholesale` = the selected customer is a WHOLESALE customer: every line is
+ * priced at wholesale, and switching the customer re-prices the whole cart.
  */
-export function useCart() {
-  const [lines, setLines] = useState<CartLine[]>([]);
+export function useCart(wholesale = false) {
+  const [stored, setStored] = useState<StoredLine[]>([]);
+
+  const lines: CartLine[] = stored.map((line) => ({
+    ...line,
+    unitPrice: unitPrice({
+      baseSalePrice: line.baseSalePrice,
+      baseWholesalePrice: line.baseWholesalePrice,
+      unit: line.unit,
+      isVariant: Boolean(line.variantId),
+      wholesale,
+    }),
+  }));
 
   /**
    * `variant` is required by the caller whenever `product.hasVariants` is
-   * true (enforced at the call site in `pos/page.tsx`, via
-   * `VariantSelectDialog` gating add-to-cart) — a variant-tracked product
-   * is never added as a bare product line. Line-merge dedupe now matches
-   * on `productId` AND `variantId` (not `productId` alone), so Red/S and
-   * Blue/S of the same T-Shirt always stay separate cart lines.
+   * true (enforced in `pos/page.tsx` via `VariantSelectDialog`) — a
+   * variant-tracked product is never added as a bare product line.
    */
   function addProduct(product: Product, variant?: ProductVariant) {
-    setLines((prev) => {
+    setStored((prev) => {
       if (!product.sellByWeight) {
         const existingIndex = prev.findIndex(
-          (line) => line.productId === product.id && line.variantId === variant?.id,
+          (line) => line.productId === product.id && line.variantId === variant?.id && !line.unitId,
         );
         if (existingIndex !== -1) {
           return prev.map((line, index) => (index === existingIndex ? { ...line, quantity: line.quantity + 1 } : line));
         }
       }
-      const baseSalePrice = Number(variant?.salePrice ?? product.salePrice);
       return [
         ...prev,
         {
           productId: product.id,
           productName: product.name,
+          imageUrl: product.imageUrl,
           sku: variant?.sku ?? product.sku,
           sellByWeight: product.sellByWeight,
           baseUnitId: product.baseUnitId,
-          baseSalePrice,
-          unitPrice: baseSalePrice,
+          productUnits: product.productUnits ?? [],
+          baseSalePrice: Number(variant?.salePrice ?? product.salePrice),
+          baseWholesalePrice: !variant && product.wholesalePrice != null ? Number(product.wholesalePrice) : null,
+          unit: BASE_UNIT,
           quantity: 1,
           discountAmount: 0,
           variantId: variant?.id,
@@ -82,39 +110,41 @@ export function useCart() {
   }
 
   function updateWarrantyMonths(index: number, warrantyMonths: number) {
-    setLines((prev) => prev.map((line, i) => (i === index ? { ...line, warrantyMonths } : line)));
+    setStored((prev) => prev.map((line, i) => (i === index ? { ...line, warrantyMonths } : line)));
   }
 
   function updateQuantity(index: number, quantity: number) {
-    setLines((prev) => prev.map((line, i) => (i === index ? { ...line, quantity } : line)));
+    setStored((prev) => prev.map((line, i) => (i === index ? { ...line, quantity } : line)));
   }
 
   function updateDiscount(index: number, discountAmount: number) {
-    setLines((prev) => prev.map((line, i) => (i === index ? { ...line, discountAmount } : line)));
+    setStored((prev) => prev.map((line, i) => (i === index ? { ...line, discountAmount } : line)));
   }
 
   function updateSerialNote(index: number, serialNote: string) {
-    setLines((prev) => prev.map((line, i) => (i === index ? { ...line, serialNote } : line)));
+    setStored((prev) => prev.map((line, i) => (i === index ? { ...line, serialNote } : line)));
   }
 
   /**
-   * Switches a line to a different Unit (or back to the base unit when
-   * `unit` is undefined) — rescales `unitPrice` from the line's own
-   * `baseSalePrice` (never from whatever `unitPrice` currently shows, so
-   * repeated switches never compound rounding). `quantity` is left as-is
-   * deliberately: it now means "quantity in the newly selected unit", the
-   * same re-enter-if-needed behavior the Purchase Order form already has
-   * when its own unit picker changes.
+   * Switches a line to another unit (an option from productUnitOptions();
+   * `isBase` = back to the base unit). The price follows from the unit (its
+   * own price or base x factor); `quantity` is left as-is and now means
+   * "quantity in the newly selected unit".
    */
-  function updateUnit(index: number, unit: { id: string; name: string; conversionFactor: number } | undefined) {
-    setLines((prev) =>
+  function updateUnit(index: number, option: UnitOption) {
+    setStored((prev) =>
       prev.map((line, i) =>
         i === index
           ? {
               ...line,
-              unitId: unit?.id,
-              unitLabel: unit?.name,
-              unitPrice: unit ? line.baseSalePrice * unit.conversionFactor : line.baseSalePrice,
+              unitId: option.isBase ? undefined : option.unitId,
+              unitLabel: option.isBase ? undefined : option.name,
+              unit: {
+                factor: option.factor,
+                isBase: option.isBase,
+                salePrice: option.salePrice,
+                wholesalePrice: option.wholesalePrice,
+              },
             }
           : line,
       ),
@@ -122,11 +152,11 @@ export function useCart() {
   }
 
   function removeLine(index: number) {
-    setLines((prev) => prev.filter((_, i) => i !== index));
+    setStored((prev) => prev.filter((_, i) => i !== index));
   }
 
   function clear() {
-    setLines([]);
+    setStored([]);
   }
 
   return {

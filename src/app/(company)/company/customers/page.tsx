@@ -1,7 +1,12 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+
+import { DataTablePagination } from "@/components/data-table/data-table-pagination";
+import { Input } from "@/components/ui/input";
+import { useDebouncedValue } from "@/hooks/use-debounced-value";
 
 import { PageHeader } from "@/components/shared/page-header";
 import { PermissionDenied } from "@/components/shared/permission-denied";
@@ -18,6 +23,7 @@ import { useCurrentCompany } from "@/features/company/hooks/use-current-company"
 import { useListCustomersQuery } from "@/features/customer/api/customer.api";
 import { CreateCustomerDialog } from "@/features/customer/components/create-customer-dialog";
 import { CustomerRowActions } from "@/features/customer/components/customer-actions";
+import { ReportLinkButton } from "@/features/reporting/components/report-link-button";
 import { COMPANY_PERMISSIONS } from "@/constants/permissions";
 
 export default function CustomersPage() {
@@ -25,16 +31,37 @@ export default function CustomersPage() {
   const { company } = useCurrentCompany();
   const companyId = company?.companyId;
 
-  const { data: customers, isLoading, error, refetch } = useListCustomersQuery(companyId ?? "", {
-    skip: !companyId,
-  });
+  const [page, setPage] = useState(1);
+  const [searchInput, setSearchInput] = useState("");
+  const search = useDebouncedValue(searchInput.trim(), 300);
+
+  // Server-side page + search: the customer list grows with the business, so
+  // only one page (50) is ever downloaded.
+  const { data, isLoading, error, refetch } = useListCustomersQuery(
+    { companyId: companyId ?? "", search, page, limit: 50 },
+    { skip: !companyId },
+  );
+  const customers = data?.items;
 
   return (
     <CompanyPermissionGate permission={COMPANY_PERMISSIONS.CUSTOMER_READ} fallback={<PermissionDenied />}>
-      <PageHeader title={t("title")} description={t("description")} />
+      <PageHeader
+        title={t("title")}
+        description={t("description")}
+        actions={<ReportLinkButton report="duePayableLedger" />}
+      />
 
       <div className="p-3 sm:p-4">
-        <div className="mb-4 flex justify-end gap-2">
+        <div className="mb-4 flex flex-wrap justify-end gap-2">
+          <Input
+            value={searchInput}
+            onChange={(event) => {
+              setSearchInput(event.target.value);
+              setPage(1);
+            }}
+            placeholder={t("picker.searchList")}
+            className="mr-auto max-w-xs"
+          />
           <CompanyPermissionGate permission={COMPANY_PERMISSIONS.CUSTOMER_PAYMENT_READ}>
             <Button variant="outline" asChild>
               <Link href="/company/customer-payments">{t("viewPaymentLedger")}</Link>
@@ -84,6 +111,15 @@ export default function CustomersPage() {
               </TableBody>
             </Table>
           </div>
+        )}
+
+        {data?.meta && data.meta.totalPages > 1 && (
+          <DataTablePagination
+            page={data.meta.page}
+            totalPages={data.meta.totalPages}
+            total={data.meta.total}
+            onPageChange={setPage}
+          />
         )}
       </div>
     </CompanyPermissionGate>

@@ -12,21 +12,14 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { DataTablePagination } from "@/components/data-table/data-table-pagination";
 import { formatDate } from "@/lib/formatters/date";
 
 import { useCurrentCompany } from "@/features/company/hooks/use-current-company";
-import { useListCustomersQuery } from "@/features/customer/api/customer.api";
+import { CustomerPicker } from "@/features/customer/components/customer-picker";
 import { useListCustomerPaymentsQuery } from "@/features/customer-payment/api/customer-payment.api";
+import { ReportLinkButton } from "@/features/reporting/components/report-link-button";
 import { COMPANY_PERMISSIONS } from "@/constants/permissions";
-
-const ALL_CUSTOMERS = "__all__";
 
 export default function CustomerPaymentsPage() {
   return (
@@ -41,33 +34,39 @@ function CustomerPaymentsPageContent() {
   const { company } = useCurrentCompany();
   const companyId = company?.companyId;
   const searchParams = useSearchParams();
-  const [customerId, setCustomerId] = useState<string>(() => searchParams.get("customerId") ?? ALL_CUSTOMERS);
+  // "" = all customers. The ledger is paged on the server (newest first) and
+  // each entry carries the customer's name, so no customer list is downloaded.
+  const [customerId, setCustomerId] = useState<string>(() => searchParams.get("customerId") ?? "");
+  const [page, setPage] = useState(1);
 
-  const { data: customers } = useListCustomersQuery(companyId ?? "", { skip: !companyId });
-  const { data: entries, isLoading, error, refetch } = useListCustomerPaymentsQuery(
-    { companyId: companyId ?? "", customerId: customerId === ALL_CUSTOMERS ? undefined : customerId },
+  const { data, isLoading, error, refetch } = useListCustomerPaymentsQuery(
+    { companyId: companyId ?? "", customerId: customerId || undefined, page },
     { skip: !companyId },
   );
+  const entries = data?.items;
 
   return (
     <CompanyPermissionGate permission={COMPANY_PERMISSIONS.CUSTOMER_PAYMENT_READ} fallback={<PermissionDenied />}>
-      <PageHeader title={t("title")} description={t("description")} />
+      <PageHeader
+        title={t("title")}
+        description={t("description")}
+        actions={<ReportLinkButton report="duePayableLedger" />}
+      />
 
       <div className="p-3 sm:p-4">
         <div className="mb-4 flex justify-end">
-          <Select value={customerId} onValueChange={setCustomerId}>
-            <SelectTrigger className="w-52">
-              <SelectValue placeholder={t("filterPlaceholder")} />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value={ALL_CUSTOMERS}>{t("allCustomers")}</SelectItem>
-              {(customers ?? []).map((customer) => (
-                <SelectItem key={customer.id} value={customer.id}>
-                  {customer.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          {companyId && (
+            <CustomerPicker
+              companyId={companyId}
+              value={customerId}
+              onChange={(id) => {
+                setCustomerId(id);
+                setPage(1);
+              }}
+              placeholder={t("allCustomers")}
+              className="w-64"
+            />
+          )}
         </div>
 
         {!companyId || isLoading ? (
@@ -93,7 +92,7 @@ function CustomerPaymentsPageContent() {
                   <TableRow key={entry.id}>
                     <TableCell>{formatDate(entry.createdAt)}</TableCell>
                     <TableCell className="font-medium text-foreground">
-                      {customers?.find((c) => c.id === entry.customerId)?.name ?? "—"}
+                      {entry.customer?.name ?? "—"}
                     </TableCell>
                     <TableCell>
                       <Badge variant="outline">{t(`entryType.${entry.entryType}`)}</Badge>
@@ -107,6 +106,15 @@ function CustomerPaymentsPageContent() {
               </TableBody>
             </Table>
           </div>
+        )}
+
+        {data?.meta && data.meta.totalPages > 1 && (
+          <DataTablePagination
+            page={data.meta.page}
+            totalPages={data.meta.totalPages}
+            total={data.meta.total}
+            onPageChange={setPage}
+          />
         )}
       </div>
     </CompanyPermissionGate>

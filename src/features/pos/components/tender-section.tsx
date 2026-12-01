@@ -43,7 +43,7 @@ export function TenderSection({
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-xs font-semibold">{t("tender.title")}</span>
+        <span className="text-xs font-semibold text-emerald-700 dark:text-emerald-300">{t("tender.title")}</span>
         <Button type="button" variant="outline" size="xs" onClick={onAddLine}>
           <Plus aria-hidden="true" />
           {t("tender.addMethod")}
@@ -101,7 +101,7 @@ export function TenderSection({
         ))}
       </div>
 
-      <div className="space-y-0.5 border-t border-border pt-1.5 text-xs">
+      <div className="space-y-0.5 rounded-xl bg-emerald-50 px-2.5 py-2 text-xs dark:bg-emerald-950/40">
         <div className="flex justify-between">
           <span className="text-muted-foreground">{t("tender.total")}</span>
           <span className="tabular-nums">৳ {total.toLocaleString("en-BD")}</span>

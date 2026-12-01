@@ -113,18 +113,21 @@ export default function ProfitReportPage() {
 
         {data?.summary && (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <StatCard label={t("profitReport.summary.saleCount")} value={data.summary.saleCount} icon={Receipt} />
+            <StatCard tone="blue" label={t("profitReport.summary.saleCount")} value={data.summary.saleCount} icon={Receipt} />
             <StatCard
+              tone="violet"
               label={t("profitReport.summary.revenue")}
               value={Number(data.summary.revenue).toLocaleString()}
               icon={Wallet}
             />
             <StatCard
+              tone="amber"
               label={t("profitReport.summary.cogs")}
               value={Number(data.summary.cogs).toLocaleString()}
               icon={Wallet}
             />
             <StatCard
+              tone="emerald"
               label={t("profitReport.summary.grossProfit")}
               value={Number(data.summary.grossProfit).toLocaleString()}
               icon={TrendingUp}

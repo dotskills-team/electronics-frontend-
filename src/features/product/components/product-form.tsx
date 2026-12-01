@@ -27,11 +27,17 @@ import {
 } from "@/components/ui/form";
 
 import { createProductSchema, type ProductFormValues } from "@/features/product/schemas/product.schema";
+import { BinLocationFields } from "@/features/product/components/bin-location-fields";
+import { ProductUnitsFields } from "@/features/product/components/product-units-fields";
 import type { Category } from "@/types/category";
 import type { Unit } from "@/types/unit";
 import { useEffect } from "react";
 
 interface ProductFormProps {
+  /** For the per-branch shelf codes (branch list + live bin check). */
+  companyId: string;
+  /** Set when editing: this product doesn't count as "already in that bin". */
+  productId?: string;
   defaultValues: ProductFormValues;
   categories: Category[];
   units: Unit[];
@@ -41,11 +47,15 @@ interface ProductFormProps {
   cancelLabel: string;
   onCancel: () => void;
   onSubmit: (values: ProductFormValues) => void;
+  /** Rendered above the fields; the image is saved by the dialog, not as a form value. */
+  imageField?: React.ReactNode;
 }
 
 const NONE_VALUE = "__none__";
 
 export function ProductForm({
+  companyId,
+  productId,
   defaultValues,
   categories,
   units,
@@ -55,6 +65,7 @@ export function ProductForm({
   cancelLabel,
   onCancel,
   onSubmit,
+  imageField,
 }: ProductFormProps) {
   const t = useTranslations("products");
 
@@ -66,6 +77,11 @@ export function ProductForm({
     baseUnitRequired: t("form.baseUnitRequired"),
     pricePositive: t("form.pricePositive"),
     warrantyMonthsInvalid: t("form.warrantyMonthsInvalid"),
+    binCodeInvalid: t("binLocation.formatHint"),
+    unitRequired: t("productUnits.unitRequired"),
+    unitFactorInvalid: t("productUnits.factorInvalid"),
+    unitDuplicate: t("productUnits.duplicate"),
+    unitIsBase: t("productUnits.isBase"),
   });
 
   const form = useForm<ProductFormValues>({
@@ -107,6 +123,7 @@ function generateInternalBarcode(): string {
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4" noValidate>
+        {imageField}
         <div className="grid grid-cols-2 gap-4">
           <FormField
             control={form.control}
@@ -353,6 +370,10 @@ function generateInternalBarcode(): string {
           />
         </div>
 
+        <ProductUnitsFields companyId={companyId} control={form.control} />
+
+        <BinLocationFields companyId={companyId} control={form.control} productId={productId} />
+
         <FormField
           control={form.control}
           name="sellByWeight"
@@ -369,7 +390,8 @@ function generateInternalBarcode(): string {
           )}
         />
 
-        <DialogFooter>
+        {/* Stays visible at the bottom when the dialog scrolls. */}
+        <DialogFooter className="sticky -bottom-4 z-10 bg-muted">
           <Button type="button" variant="outline" onClick={onCancel} disabled={isSubmitting}>
             {cancelLabel}
           </Button>

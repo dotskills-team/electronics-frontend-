@@ -20,10 +20,12 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { formatDate } from "@/lib/formatters/date";
+import { DataTablePagination } from "@/components/data-table/data-table-pagination";
 
 import { useCurrentCompany } from "@/features/company/hooks/use-current-company";
 import { useListSuppliersQuery } from "@/features/supplier/api/supplier.api";
 import { useListSupplierPaymentsQuery } from "@/features/supplier-payment/api/supplier-payment.api";
+import { ReportLinkButton } from "@/features/reporting/components/report-link-button";
 import { COMPANY_PERMISSIONS } from "@/constants/permissions";
 
 const ALL_SUPPLIERS = "__all__";
@@ -44,18 +46,31 @@ function SupplierPaymentsPageContent() {
   const [supplierId, setSupplierId] = useState<string>(() => searchParams.get("supplierId") ?? ALL_SUPPLIERS);
 
   const { data: suppliers } = useListSuppliersQuery(companyId ?? "", { skip: !companyId });
-  const { data: entries, isLoading, error, refetch } = useListSupplierPaymentsQuery(
-    { companyId: companyId ?? "", supplierId: supplierId === ALL_SUPPLIERS ? undefined : supplierId },
+  const [page, setPage] = useState(1);
+  // Paged on the server (newest first); each entry carries the supplier's name.
+  const { data, isLoading, error, refetch } = useListSupplierPaymentsQuery(
+    { companyId: companyId ?? "", supplierId: supplierId === ALL_SUPPLIERS ? undefined : supplierId, page },
     { skip: !companyId },
   );
+  const entries = data?.items;
 
   return (
     <CompanyPermissionGate permission={COMPANY_PERMISSIONS.SUPPLIER_PAYMENT_READ} fallback={<PermissionDenied />}>
-      <PageHeader title={t("title")} description={t("description")} />
+      <PageHeader
+        title={t("title")}
+        description={t("description")}
+        actions={<ReportLinkButton report="duePayableLedger" tab="supplier" />}
+      />
 
       <div className="p-3 sm:p-4">
         <div className="mb-4 flex justify-end">
-          <Select value={supplierId} onValueChange={setSupplierId}>
+          <Select
+            value={supplierId}
+            onValueChange={(id) => {
+              setSupplierId(id);
+              setPage(1);
+            }}
+          >
             <SelectTrigger className="w-52">
               <SelectValue placeholder={t("filterPlaceholder")} />
             </SelectTrigger>
@@ -93,7 +108,7 @@ function SupplierPaymentsPageContent() {
                   <TableRow key={entry.id}>
                     <TableCell>{formatDate(entry.createdAt)}</TableCell>
                     <TableCell className="font-medium text-foreground">
-                      {suppliers?.find((s) => s.id === entry.supplierId)?.name ?? "—"}
+                      {entry.supplier?.name ?? suppliers?.find((s) => s.id === entry.supplierId)?.name ?? "—"}
                     </TableCell>
                     <TableCell>
                       <Badge variant="outline">{t(`entryType.${entry.entryType}`)}</Badge>
@@ -107,6 +122,15 @@ function SupplierPaymentsPageContent() {
               </TableBody>
             </Table>
           </div>
+        )}
+
+        {data?.meta && data.meta.totalPages > 1 && (
+          <DataTablePagination
+            page={data.meta.page}
+            totalPages={data.meta.totalPages}
+            total={data.meta.total}
+            onPageChange={setPage}
+          />
         )}
       </div>
     </CompanyPermissionGate>

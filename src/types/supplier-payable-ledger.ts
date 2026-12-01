@@ -6,6 +6,8 @@ export interface SupplierPayableLedgerEntry {
   tenantId: string;
   companyId: string;
   supplierId: string;
+  /** Sent with each entry so the page doesn't load the whole supplier list for names. */
+  supplier: { id: string; name: string } | null;
   entryType: SupplierLedgerEntryType;
   amount: string;
   referenceId: string | null;

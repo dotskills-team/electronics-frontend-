@@ -38,13 +38,38 @@
 import { baseApi } from "@/store/api/base-api";
 import type { Customer, CustomerStatus } from "@/types/customer";
 import type { CustomerMutationPayload } from "@/features/customer/lib/customer-form-mapper";
+import { normalizeItemsEnvelope, type ListResult } from "@/types/list-result";
 
-/** `companies/:companyId/customers` — unpaginated (verified customer.service.ts `list()`). */
+export interface ListCustomersArgs {
+  companyId: string;
+  /** Name, phone or email (matched on the server, anywhere in the text). */
+  search?: string;
+  page?: number;
+  limit?: number;
+}
+
+type ListMeta = NonNullable<ListResult<Customer>["meta"]>;
+
+/**
+ * `companies/:companyId/customers` is paginated + searchable on the server: a shop
+ * can have tens of thousands of customers, so no screen downloads the whole list.
+ */
 export const customerApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
-    listCustomers: builder.query<Customer[], string>({
-      query: (companyId) => `/companies/${companyId}/customers`,
-      transformResponse: (response: { data: Customer[] }) => response.data,
+    listCustomers: builder.query<ListResult<Customer>, ListCustomersArgs>({
+      query: ({ companyId, search, page, limit }) => ({
+        url: `/companies/${companyId}/customers`,
+        params: { search: search || undefined, page, limit },
+      }),
+      transformResponse: (response: { data: Customer[]; pagination: ListMeta }) =>
+        normalizeItemsEnvelope({ items: response.data, meta: response.pagination }),
+      providesTags: ["Customer", "CompanyScoped"],
+    }),
+
+    /** One customer, always fresh (the POS shows the selected customer's current due). */
+    getCustomer: builder.query<Customer, { companyId: string; id: string }>({
+      query: ({ companyId, id }) => `/companies/${companyId}/customers/${id}`,
+      transformResponse: (response: { data: Customer }) => response.data,
       providesTags: ["Customer", "CompanyScoped"],
     }),
 
@@ -72,4 +97,9 @@ export const customerApi = baseApi.injectEndpoints({
   }),
 });
 
-export const { useListCustomersQuery, useCreateCustomerMutation, useUpdateCustomerMutation } = customerApi;
+export const {
+  useListCustomersQuery,
+  useGetCustomerQuery,
+  useCreateCustomerMutation,
+  useUpdateCustomerMutation,
+} = customerApi;

@@ -6,6 +6,8 @@ export interface CustomerDueLedgerEntry {
   tenantId: string;
   companyId: string;
   customerId: string;
+  /** Sent with each entry so the page doesn't load the whole customer list for names. */
+  customer: { id: string; name: string } | null;
   entryType: CustomerLedgerEntryType;
   amount: string;
   referenceId: string | null;

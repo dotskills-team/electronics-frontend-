@@ -22,8 +22,8 @@ import {
 import { useCurrentCompany } from "@/features/company/hooks/use-current-company";
 import { useListSalesQuery } from "@/features/sale/api/sale.api";
 import { useListLocationsQuery } from "@/features/location/api/location.api";
-import { useListCustomersQuery } from "@/features/customer/api/customer.api";
 import { buildSalesColumns } from "@/features/sale/components/sales-columns";
+import { ReportLinkButton } from "@/features/reporting/components/report-link-button";
 import { COMPANY_PERMISSIONS } from "@/constants/permissions";
 
 const ALL_LOCATIONS = "__all__";
@@ -40,9 +40,8 @@ export default function SalesPage() {
     { skip: !companyId },
   );
   const { data: locations } = useListLocationsQuery(companyId ?? "", { skip: !companyId });
-  const { data: customers } = useListCustomersQuery(companyId ?? "", { skip: !companyId });
 
-  const columns = buildSalesColumns(locations ?? [], customers ?? [], {
+  const columns = buildSalesColumns(locations ?? [], {
     saleNumber: t("columns.saleNumber"),
     location: t("columns.location"),
     customer: t("columns.customer"),
@@ -53,7 +52,16 @@ export default function SalesPage() {
 
   return (
     <CompanyPermissionGate permission={COMPANY_PERMISSIONS.SALE_READ} fallback={<PermissionDenied />}>
-      <PageHeader title={t("title")} description={t("description")} />
+      <PageHeader
+        title={t("title")}
+        description={t("description")}
+        actions={
+          <>
+            <ReportLinkButton report="saleRegister" />
+            <ReportLinkButton report="profitReport" />
+          </>
+        }
+      />
 
       <div className="p-3 sm:p-4">
         <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">

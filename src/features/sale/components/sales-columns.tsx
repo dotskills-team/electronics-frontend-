@@ -8,11 +8,9 @@ import { formatDate } from "@/lib/formatters/date";
 import type { AppTableFeatures } from "@/components/data-table/table-features";
 import type { Sale } from "@/types/sale";
 import type { Location } from "@/types/location";
-import type { Customer } from "@/types/customer";
 
 export function buildSalesColumns(
   locations: Location[],
-  customers: Customer[],
   labels: { saleNumber: string; location: string; customer: string; total: string; status: string; date: string },
 ): ColumnDef<AppTableFeatures, Sale, unknown>[] {
   return [
@@ -35,7 +33,7 @@ export function buildSalesColumns(
       header: labels.customer,
       cell: ({ row }) => {
         if (!row.original.customerId) return "—";
-        return customers.find((c) => c.id === row.original.customerId)?.name ?? "—";
+        return row.original.customer?.name ?? "—";
       },
     },
     {

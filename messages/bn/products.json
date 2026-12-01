@@ -1,5 +1,18 @@
 {
   "products": {
+    "image": {
+      "label": "পণ্যের ছবি",
+      "help": "PNG, JPG বা WebP, সর্বোচ্চ 10 MB। সাদামাটা ব্যাকগ্রাউন্ডে চারকোণা ছবি সবচেয়ে ভালো দেখায়। ছবি টেনে এনেও দিতে পারেন।",
+      "choose": "ছবি বাছুন",
+      "change": "বদলান",
+      "remove": "মুছুন",
+      "previewAlt": "পণ্যের ছবির প্রিভিউ",
+      "openFull": "পুরো ছবি দেখুন",
+      "invalidType": "শুধু PNG, JPG বা WebP ছবি দেওয়া যাবে।",
+      "tooLarge": "ছবি 10 MB বা তার কম হতে হবে।",
+      "unreadable": "ছবিটি প্রসেস করা যায়নি। অন্য একটি ছবি দিন।",
+      "saveFailed": "পণ্য সেভ হয়েছে, কিন্তু ছবি হয়নি: {reason} আবার চেষ্টা করতে Edit খুলুন।"
+    },
     "title": "পণ্য",
     "description": "আপনার পণ্যের তালিকা — SKU, দাম এবং reorder level।",
     "searchPlaceholder": "নাম, SKU, অথবা বারকোড দিয়ে খুঁজুন…",
@@ -9,8 +22,7 @@
       "unit": "ইউনিট",
       "costPrice": "ক্রয় মূল্য",
       "salePrice": "বিক্রয় মূল্য",
-          "stock": "স্টক",
-
+      "stock": "স্টক",
       "reorderLevel": "রিঅর্ডার লেভেল",
       "status": "স্ট্যাটাস",
       "hasVariants": "ভ্যারিয়েন্ট আছে"
@@ -27,6 +39,8 @@
       "deactivateSuccess": "পণ্য নিষ্ক্রিয় হয়েছে।"
     },
     "stock": {
+      "detailsTitle": "পণ্যের বিস্তারিত",
+      "detailsDescription": "পণ্যের তথ্য এবং প্রতিটি লোকেশনে বর্তমান স্টক।",
       "action": "বিস্তারিত দেখুন",
       "title": "লোকেশন-ভিত্তিক স্টক — {name}",
       "description": "এই পণ্যের এখন প্রতিটা লোকেশনে কত আছে।",
@@ -139,6 +153,39 @@
       "deleteTitle": "ভ্যারিয়েন্ট মুছুন",
       "deleteDescription": "এই ভ্যারিয়েন্ট মুছবেন? এটা ফিরিয়ে আনা যাবে না, এবং শুধু তখনই কাজ করবে যদি এর কোনো স্টক/বিক্রি/ক্রয় ইতিহাস না থাকে।",
       "empty": "এখনো কোনো ভ্যারিয়েন্ট নেই — উপরে একটা যোগ করুন।"
+    },
+    "binLocation": {
+      "title": "র‍্যাক / তাক / খোপ",
+      "help": "ঐচ্ছিক, প্রতিটা শাখার জন্য আলাদা। নিয়ম: র‍্যাক-তাক-খোপ, যেমন A-2-3 = A র‍্যাক, ২য় তাক, ৩য় খোপ।",
+      "placeholder": "যেমন A-1-1",
+      "inputLabel": "{branch}-এ খোপের কোড",
+      "formatHint": "নিয়ম: র‍্যাক-তাক-খোপ, যেমন A-1-1 (র‍্যাক A-Z, তাক ১-৯৯, খোপ ১-৯৯)",
+      "sharedWarning": "এই খোপে আরও আছে ({count}টা):",
+      "savedSharedWarning": "খোপ {code}-এ আরও আছে: {names}",
+      "summary": "{total}টা শাখার {set}টায় দেওয়া",
+      "formatHintShort": "নিয়ম: র‍্যাক-তাক-খোপ, যেমন A-1-1"
+    },
+    "productUnits": {
+      "title": "অন্য unit-এ বিক্রি / কেনা",
+      "summary": "{count}টা unit",
+      "summaryNone": "শুধু base unit",
+      "help": "Stock সবসময় {base}-এ হিসাব হয়। যেমন Box = ১২ {base} যোগ করুন; দাম ফাঁকা রাখলে {base}-এর দাম × রেট ধরা হবে।",
+      "baseUnitFallback": "base unit",
+      "baseWholesale": "প্রতি {base} পাইকারি দাম",
+      "colUnit": "Unit",
+      "colFactor": "কত {base}",
+      "colSalePrice": "খুচরা দাম",
+      "colWholesale": "পাইকারি দাম",
+      "pickUnit": "Unit বাছুন",
+      "rowHint": "১ {unit} = {factor} {base}",
+      "rowAutoPrice": "দাম ফাঁকা → {price}",
+      "pricierWarning": "১ {unit}-এর দাম আলাদা {base} কেনার মোটের ({total}) চেয়ে বেশি",
+      "add": "Unit যোগ করুন",
+      "remove": "Unit সরান",
+      "unitRequired": "একটা unit বাছুন",
+      "factorInvalid": "কত সেটা লিখুন (০-র বেশি)",
+      "duplicate": "এই unit আগেই আছে",
+      "isBase": "এটাই base unit"
     }
   }
 }

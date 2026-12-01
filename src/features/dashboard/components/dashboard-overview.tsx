@@ -268,7 +268,11 @@ function DashboardOverviewContent() {
           <h2 className={PANEL_TITLE}>{t("topProducts.title")}</h2>
           <p className="text-xs text-muted-foreground">{t("topProducts.description")}</p>
           <div className="mt-4">
-            {data.topProducts.length === 0 ? (
+            {data.topProductsUnavailable ? (
+              <EmptyFrame>
+                <EmptyState title={t("topProducts.unavailable")} icon={Package} />
+              </EmptyFrame>
+            ) : data.topProducts.length === 0 ? (
               <EmptyFrame>
                 <EmptyState title={t("topProducts.empty")} icon={Package} />
               </EmptyFrame>

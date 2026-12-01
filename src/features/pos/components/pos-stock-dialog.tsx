@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { AlertTriangle, Boxes, ChevronLeft, ChevronRight, PackageCheck, PackageSearch, Search } from "lucide-react";
+import { AlertTriangle, Boxes, ChevronLeft, ChevronRight, PackageCheck, PackageSearch, Search, MapPin } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -187,7 +187,15 @@ function StockRow({ item, showBar }: { item: PosStockItem; showBar: boolean }) {
     <li className="flex items-center gap-3 px-4 py-3 sm:px-5">
       <div className="min-w-0 flex-1">
         <p className="break-words text-sm font-medium leading-snug">{item.name}</p>
-        <p className="mt-0.5 truncate text-xs text-muted-foreground">{t("insights.stock.sku", { sku: item.sku })}</p>
+        <p className="mt-0.5 truncate text-xs text-muted-foreground">
+          {t("insights.stock.sku", { sku: item.sku })}
+          {item.binCode && (
+            <span className="ml-2 inline-flex items-center gap-0.5 rounded bg-muted px-1 font-mono text-[11px] text-foreground">
+              <MapPin className="size-3" aria-hidden="true" />
+              {item.binCode}
+            </span>
+          )}
+        </p>
         {showBar && (
           <div
             className="mt-2 h-1.5 w-full max-w-[11rem] overflow-hidden rounded-full bg-muted"

@@ -118,6 +118,8 @@ export function ProductRowActions({
       <ProductStockDialog
         companyId={companyId}
         product={product}
+        categories={categories}
+        units={units}
         open={activeAction === "viewDetails"}
         onOpenChange={(open) => !open && setActiveAction(null)}
       />

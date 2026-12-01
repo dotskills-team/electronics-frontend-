@@ -131,6 +131,9 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 import { useListStockReportQuery } from "@/features/stock-report/api/stock-report.api";
 import type { Product } from "@/types/product";
+import type { Category } from "@/types/category";
+import type { Unit } from "@/types/unit";
+import { ProductOverview } from "@/features/product/components/product-overview";
 
 /* ------------------------------------------------------------------ */
 /* Labels for the new UI (self-contained: no translation JSON changes) */
@@ -192,6 +195,8 @@ function useLabels(): Labels {
 /* ------------------------------------------------------------------ */
 
 interface ProductStockDialogProps {
+  categories?: Category[];
+  units?: Unit[];
   companyId: string;
   product: Product;
   open: boolean;
@@ -210,6 +215,8 @@ interface ProductStockDialogProps {
 export function ProductStockDialog({
   companyId,
   product,
+  categories = [],
+  units = [],
   open,
   onOpenChange,
 }: ProductStockDialogProps) {
@@ -249,9 +256,11 @@ console.log(data,"-------data--");
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-3xl">
         <DialogHeader>
-          <DialogTitle>{t("stock.title", { name: product.name })}</DialogTitle>
-          <DialogDescription>{t("stock.description")}</DialogDescription>
+          <DialogTitle>{t("stock.detailsTitle")}</DialogTitle>
+          <DialogDescription>{t("stock.detailsDescription")}</DialogDescription>
         </DialogHeader>
+
+        <ProductOverview product={product} categories={categories} units={units} />
 
         {/* ---------- Summary tiles ---------- */}
         <div className="grid grid-cols-3 gap-3">

@@ -33,20 +33,20 @@
       "empty": "No sales data yet",
       "emptyDescription": "Sales performance will appear here after your first sale."
     },
-   
     "inventoryHealth": {
-  "title": "Inventory Health",
-  "value": "Inventory Value",
-  "products": "Products",
-  "inStock": "In Stock",
-  "lowStock": "Low Stock",
-  "outOfStock": "Out of Stock"
-},
+      "title": "Inventory Health",
+      "value": "Inventory Value",
+      "products": "Products",
+      "inStock": "In Stock",
+      "lowStock": "Low Stock",
+      "outOfStock": "Out of Stock"
+    },
     "topProducts": {
       "title": "Top Products",
       "description": "Best-selling products in the selected range.",
       "empty": "No product sales yet",
-      "unitsSold": "{count} sold"
+      "unitsSold": "{count} sold",
+      "unavailable": "Range too large to rank products — choose a shorter range"
     },
     "purchaseOverview": {
       "title": "Purchase Overview",

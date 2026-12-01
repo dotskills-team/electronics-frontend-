@@ -16,7 +16,6 @@ import { DataTablePagination } from "@/components/data-table/data-table-paginati
 
 import { useCurrentCompany } from "@/features/company/hooks/use-current-company";
 import { useAssignedLocations } from "@/features/location/hooks/use-assigned-locations";
-import { useListCustomersQuery } from "@/features/customer/api/customer.api";
 import { useGetSaleRegisterQuery, useLazyExportSaleRegisterQuery } from "@/features/reporting/api/reporting.api";
 import { buildSaleRegisterColumns } from "@/features/reporting/components/sale-register-columns";
 import { DateRangeFilter, ALL_LOCATIONS, getDefaultDateRange } from "@/features/reporting/components/date-range-filter";
@@ -44,11 +43,10 @@ export default function SaleRegisterReportPage() {
     { skip: !companyId || !dateFrom || !dateTo },
   );
   const { locations } = useAssignedLocations(companyId);
-  const { data: customers } = useListCustomersQuery(companyId ?? "", { skip: !companyId });
 
   const [triggerExport, { isFetching: isExporting }] = useLazyExportSaleRegisterQuery();
 
-  const columns = buildSaleRegisterColumns(locations, customers ?? [], {
+  const columns = buildSaleRegisterColumns(locations, {
     saleNumber: t("saleRegister.columns.saleNumber"),
     date: t("saleRegister.columns.date"),
     location: t("saleRegister.columns.location"),
@@ -117,11 +115,13 @@ export default function SaleRegisterReportPage() {
         {data?.summary && (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <StatCard
+              tone="blue"
               label={t("saleRegister.summary.completedSalesCount")}
               value={data.summary.completedSalesCount}
               icon={Receipt}
             />
             <StatCard
+              tone="emerald"
               label={t("saleRegister.summary.totalRevenue")}
               value={Number(data.summary.totalRevenue).toLocaleString()}
               icon={Wallet}

@@ -1,6 +1,7 @@
 import { baseApi } from "@/store/api/base-api";
 import { normalizeItemsEnvelope, type ListResult } from "@/types/list-result";
 import type { PosStockItem, PosStockSummary, PosTopSellingItem } from "@/types/pos-insights";
+import type { Product } from "@/types/product";
 
 export interface PosLocationArgs {
   companyId: string;
@@ -59,7 +60,28 @@ export const posInsightsApi = baseApi.injectEndpoints({
       transformResponse: (response: { data: PosTopSellingItem[] }) => response.data,
       providesTags: ["Dashboard", "Sale", "CompanyScoped"],
     }),
+
+    /**
+     * Best sellers of the branch (last 30 days) as full products, shown under
+     * the POS search box. The ranking moves slowly and the server caches it
+     * for 5 minutes, so it is deliberately NOT refetched after every sale
+     * (no "Sale" tag) and is kept for 5 minutes on the client too.
+     */
+    listPosQuickPicks: builder.query<Product[], PosLocationArgs & { limit?: number }>({
+      query: ({ companyId, locationId, limit }) => ({
+        url: `/companies/${companyId}/pos/quick-picks`,
+        params: { locationId, limit },
+      }),
+      transformResponse: (response: { data: Product[] }) => response.data,
+      providesTags: ["CompanyScoped"],
+      keepUnusedDataFor: 300,
+    }),
   }),
 });
 
-export const { useGetPosStockSummaryQuery, useListPosStockQuery, useListPosTopSellingQuery } = posInsightsApi;
+export const {
+  useGetPosStockSummaryQuery,
+  useListPosStockQuery,
+  useListPosTopSellingQuery,
+  useListPosQuickPicksQuery,
+} = posInsightsApi;

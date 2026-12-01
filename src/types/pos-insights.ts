@@ -20,6 +20,8 @@ export interface PosStockItem {
   reorderLevel: string;
   unitCode: string | null;
   unitName: string | null;
+  /** Shelf code at this branch (RACK-SHELF-BIN), null if not set. */
+  binCode: string | null;
   isLow: boolean;
   isOutOfStock: boolean;
 }

@@ -59,6 +59,14 @@
       "addressPlaceholder": "ঐচ্ছিক ঠিকানা",
       "customerType": "ধরন",
       "dueBalanceNote": "বাকি ব্যালেন্স বিক্রি ও পেমেন্ট থেকে স্বয়ংক্রিয়ভাবে হিসাব হয় — এখানে সেট করা যাবে না।"
+    },
+    "picker": {
+      "searchPlaceholder": "নাম বা ফোন দিয়ে customer খুঁজুন…",
+      "noResults": "কোনো customer পাওয়া যায়নি",
+      "loading": "খোঁজা হচ্ছে…",
+      "clear": "Customer বাদ দিন",
+      "moreResults": "{total} জনের মধ্যে {shown} জন দেখানো হচ্ছে — আরও লিখে খোঁজ ছোট করুন",
+      "searchList": "নাম, ফোন বা ইমেইল দিয়ে খুঁজুন"
     }
   }
 }

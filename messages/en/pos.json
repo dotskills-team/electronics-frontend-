@@ -6,6 +6,13 @@
     "locationPlaceholder": "Select a location",
     "noSalesLocations": "No location is enabled for sales yet. Enable one from Locations first.",
     "searchPlaceholder": "Search by name, SKU, or scan a barcode…",
+    "search": {
+      "resultCount": "{count} products found",
+      "keyboardHint": "↑ ↓ to move · Enter to add",
+      "unit": "Unit: {unit}",
+      "hasVariants": "Has variants",
+      "noResults": "No product matches \"{term}\"."
+    },
     "scanNotFound": "No product found for the scanned code \"{code}\".",
     "scanInactive": "The product for code \"{code}\" is inactive and can't be sold.",
     "cartEmpty": "Cart is empty. Search or scan a product to add it.",
@@ -46,7 +53,8 @@
       "label": "Customer",
       "placeholder": "Select a customer (optional)",
       "none": "No customer",
-      "dueBalance": "Current due: {balance}"
+      "dueBalance": "Current due: {balance}",
+      "wholesalePricing": "Wholesale prices applied"
     },
     "paymentMethod": {
       "CASH": "Cash",
@@ -77,7 +85,7 @@
     },
     "offline": {
       "badge": "Offline",
-      "description": "No internet connection — this sale will be saved on this device and sync automatically once you're back online.",
+      "description": "No internet connection — sales can't be completed until the connection is back.",
       "queuedMessage": "Offline — this sale will sync later.",
       "pendingTitle": "Waiting to sync",
       "pendingCount": "{count} sale(s) saved on this device, waiting to sync.",
@@ -99,7 +107,7 @@
         "chipItems": "{count, plural, one {# item} other {# items}}",
         "chipLow": "{count} low",
         "chipOut": "{count} out of stock",
-        "searchPlaceholder": "Search product, SKU or barcode",
+        "searchPlaceholder": "Search by name, SKU, or shelf code (A-1-1)…",
         "sku": "SKU {sku}",
         "low": "Low stock",
         "outOfStock": "Out of stock",
@@ -124,6 +132,9 @@
         "sales": "{count, plural, one {# sale} other {# sales}}",
         "empty": "No sales in this period yet."
       }
+    },
+    "quickPicks": {
+      "title": "Best sellers at this branch"
     }
   }
 }

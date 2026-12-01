@@ -1,16 +1,20 @@
 import { baseApi } from "@/store/api/base-api";
+import { normalizeItemsEnvelope, type ListResult } from "@/types/list-result";
 import type { CustomerDueLedgerEntry } from "@/types/customer-due-ledger";
 import type { CustomerPaymentMutationPayload } from "@/features/customer-payment/lib/customer-payment-form-mapper";
 
-/** `companies/:companyId/customer-payments` — unpaginated (a ledger's row count per company is naturally bounded, same reasoning as Customer/Supplier lists). */
+/** `companies/:companyId/customer-payments` — paged on the server, newest first (the ledger grows with every due sale/purchase). */
 export const customerPaymentApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
-    listCustomerPayments: builder.query<CustomerDueLedgerEntry[], { companyId: string; customerId?: string }>({
-      query: ({ companyId, customerId }) => ({
+    listCustomerPayments: builder.query<ListResult<CustomerDueLedgerEntry>, { companyId: string; customerId?: string; page?: number }>({
+      query: ({ companyId, customerId, page }) => ({
         url: `/companies/${companyId}/customer-payments`,
-        params: customerId ? { customerId } : undefined,
+        params: { customerId: customerId || undefined, page, limit: 50 },
       }),
-      transformResponse: (response: { data: CustomerDueLedgerEntry[] }) => response.data,
+      transformResponse: (response: {
+        data: CustomerDueLedgerEntry[];
+        pagination: NonNullable<ListResult<CustomerDueLedgerEntry>["meta"]>;
+      }) => normalizeItemsEnvelope({ items: response.data, meta: response.pagination }),
       providesTags: ["CustomerPayment"],
     }),
 

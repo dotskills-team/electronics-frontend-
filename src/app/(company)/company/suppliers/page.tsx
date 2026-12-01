@@ -17,6 +17,7 @@ import { useCurrentCompany } from "@/features/company/hooks/use-current-company"
 import { useListSuppliersQuery } from "@/features/supplier/api/supplier.api";
 import { CreateSupplierDialog } from "@/features/supplier/components/create-supplier-dialog";
 import { SupplierRowActions } from "@/features/supplier/components/supplier-actions";
+import { ReportLinkButton } from "@/features/reporting/components/report-link-button";
 import { COMPANY_PERMISSIONS } from "@/constants/permissions";
 
 export default function SuppliersPage() {
@@ -30,7 +31,11 @@ export default function SuppliersPage() {
 
   return (
     <CompanyPermissionGate permission={COMPANY_PERMISSIONS.SUPPLIER_READ} fallback={<PermissionDenied />}>
-      <PageHeader title={t("title")} description={t("description")} />
+      <PageHeader
+        title={t("title")}
+        description={t("description")}
+        actions={<ReportLinkButton report="duePayableLedger" tab="supplier" />}
+      />
 
       <div className="p-3 sm:p-4">
         <div className="mb-4 flex justify-end gap-2">

@@ -29,7 +29,28 @@ describe("toProductPayload", () => {
       sellByWeight: false,
       warrantyMonths: null,
       warrantyType: null,
+      wholesalePrice: null,
+      units: [],
     });
+  });
+
+  it("sends every branch shelf code, an emptied box as null (removes it)", () => {
+    const payload = toProductPayload({
+      sku: "BULB",
+      name: "Bulb",
+      categoryId: "",
+      baseUnitId,
+      barcode: "",
+      costPrice: "",
+      salePrice: "",
+      reorderLevel: "",
+      sellByWeight: false,
+      binCodes: { b1: " a-2-3 ", b2: "" },
+    });
+    expect(payload.binLocations).toEqual([
+      { locationId: "b1", binCode: "a-2-3" },
+      { locationId: "b2", binCode: null },
+    ]);
   });
 
   it("sends warranty months and type when months > 0", () => {

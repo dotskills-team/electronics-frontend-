@@ -7,12 +7,10 @@ import { formatDate } from "@/lib/formatters/date";
 import type { AppTableFeatures } from "@/components/data-table/table-features";
 import type { SaleRegisterEntry } from "@/types/sale-register";
 import type { Location } from "@/types/location";
-import type { Customer } from "@/types/customer";
 import Link from "next/link";
 
 export function buildSaleRegisterColumns(
   locations: Location[],
-  customers: Customer[],
   labels: {
     saleNumber: string;
     date: string;
@@ -54,7 +52,7 @@ export function buildSaleRegisterColumns(
       header: labels.customer,
       cell: ({ row }) => {
         if (!row.original.customerId) return "—";
-        return customers.find((c) => c.id === row.original.customerId)?.name ?? "—";
+        return row.original.customer?.name ?? "—";
       },
     },
     {

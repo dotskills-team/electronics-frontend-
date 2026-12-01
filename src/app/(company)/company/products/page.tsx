@@ -18,6 +18,7 @@ import { CreateProductDialog } from "@/features/product/components/create-produc
 import { buildProductsColumns } from "@/features/product/components/products-columns";
 import { BulkImportDialog } from "@/features/bulk-import/components/bulk-import-dialog";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
+import { ReportLinkButton } from "@/features/reporting/components/report-link-button";
 import { COMPANY_PERMISSIONS } from "@/constants/permissions";
 
 export default function ProductsPage() {
@@ -56,7 +57,11 @@ export default function ProductsPage() {
 
   return (
     <CompanyPermissionGate permission={COMPANY_PERMISSIONS.PRODUCT_READ} fallback={<PermissionDenied />}>
-      <PageHeader title={t("title")} description={t("description")} />
+      <PageHeader
+        title={t("title")}
+        description={t("description")}
+        actions={<ReportLinkButton report="stockReport" />}
+      />
 
       <div className="p-3 sm:p-4">
         <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">

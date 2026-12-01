@@ -25,6 +25,7 @@ import { useCurrentCompany } from "@/features/company/hooks/use-current-company"
 import { useListLocationsQuery } from "@/features/location/api/location.api";
 import { useListStockAdjustmentsQuery } from "@/features/stock-adjustment/api/stock-adjustment.api";
 import { buildStockAdjustmentsColumns } from "@/features/stock-adjustment/components/stock-adjustments-columns";
+import { ReportLinkButton } from "@/features/reporting/components/report-link-button";
 import { COMPANY_PERMISSIONS } from "@/constants/permissions";
 import type { StockAdjustmentReason } from "@/types/stock-adjustment";
 
@@ -69,7 +70,11 @@ export default function StockAdjustmentsPage() {
 
   return (
     <CompanyPermissionGate permission={COMPANY_PERMISSIONS.STOCK_ADJUSTMENT_READ} fallback={<PermissionDenied />}>
-      <PageHeader title={t("title")} description={t("description")} />
+      <PageHeader
+        title={t("title")}
+        description={t("description")}
+        actions={<ReportLinkButton report="stockReport" />}
+      />
 
       <div className="p-3 sm:p-4">
         {data?.summary && (

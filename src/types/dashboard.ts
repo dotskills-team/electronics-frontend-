@@ -84,6 +84,8 @@ export interface DashboardOverview {
   salesPerformance: DashboardSalesPoint[];
   inventoryHealth: DashboardInventoryHealth;
   topProducts: DashboardTopProduct[];
+  /** True when the range was too large to rank products in time (the rest of the dashboard is still complete). */
+  topProductsUnavailable?: boolean;
   purchaseOverview: DashboardPurchaseOverview;
   recentTransactions: DashboardTransaction[];
   actionRequired: DashboardAlert[];

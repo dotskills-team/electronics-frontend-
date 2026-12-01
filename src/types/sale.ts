@@ -31,6 +31,8 @@ export interface Sale {
   id: string;
   locationId: string;
   customerId: string | null;
+  /** Sent with the sale so lists can show the name without loading every customer. */
+  customer: { id: string; name: string; phone: string | null } | null;
   processedByUserId: string;
   saleNumber: string;
   status: SaleStatus;

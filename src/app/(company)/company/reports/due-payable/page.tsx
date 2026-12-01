@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
@@ -30,11 +31,22 @@ import { COMPANY_PERMISSIONS } from "@/constants/permissions";
 type LedgerTab = "customer" | "supplier";
 
 export default function DuePayableLedgerPage() {
+  return (
+    <Suspense fallback={null}>
+      <DuePayableLedgerContent />
+    </Suspense>
+  );
+}
+
+function DuePayableLedgerContent() {
   const t = useTranslations("reports");
   const { company } = useCurrentCompany();
   const companyId = company?.companyId;
 
-  const [activeTab, setActiveTab] = useState<LedgerTab>("customer");
+  const searchParams = useSearchParams();
+  const [activeTab, setActiveTab] = useState<LedgerTab>(() =>
+    searchParams.get("tab") === "supplier" ? "supplier" : "customer",
+  );
   const [customerPage, setCustomerPage] = useState(1);
   const [supplierPage, setSupplierPage] = useState(1);
 

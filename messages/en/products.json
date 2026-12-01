@@ -1,5 +1,18 @@
 {
   "products": {
+    "image": {
+      "label": "Product image",
+      "help": "PNG, JPG or WebP, up to 10 MB. A square photo on a plain background looks best. Drag and drop works too.",
+      "choose": "Choose image",
+      "change": "Change",
+      "remove": "Remove",
+      "previewAlt": "Product image preview",
+      "openFull": "View full image",
+      "invalidType": "Only PNG, JPG or WebP images are allowed.",
+      "tooLarge": "The image must be 10 MB or smaller.",
+      "unreadable": "This image couldn't be processed. Please try another one.",
+      "saveFailed": "The product was saved, but the image wasn't: {reason} Open Edit to try again."
+    },
     "title": "Products",
     "description": "Your product catalog — SKU, pricing, and stock reorder levels.",
     "searchPlaceholder": "Search by name, SKU, or barcode…",
@@ -26,6 +39,8 @@
       "deactivateSuccess": "Product deactivated."
     },
     "stock": {
+      "detailsTitle": "Product details",
+      "detailsDescription": "Product information and current stock at each of your locations.",
       "action": "View Details",
       "title": "Stock by location — {name}",
       "description": "How much of this product is at each of your locations right now.",
@@ -138,6 +153,39 @@
       "deleteTitle": "Delete variant",
       "deleteDescription": "Delete this variant? This cannot be undone, and only works if it has no stock, sale, or purchase history.",
       "empty": "No variants yet — add one above."
+    },
+    "binLocation": {
+      "title": "Shelf location (rack-shelf-bin)",
+      "help": "Optional, per branch. Format RACK-SHELF-BIN, e.g. A-2-3 = rack A, 2nd shelf, 3rd bin.",
+      "placeholder": "e.g. A-1-1",
+      "inputLabel": "Shelf code at {branch}",
+      "formatHint": "Use RACK-SHELF-BIN, e.g. A-1-1 (rack A-Z, shelf 1-99, bin 1-99)",
+      "sharedWarning": "Also in this bin ({count}):",
+      "savedSharedWarning": "Bin {code} is shared with: {names}",
+      "summary": "{set} of {total} branches set",
+      "formatHintShort": "Use RACK-SHELF-BIN, e.g. A-1-1"
+    },
+    "productUnits": {
+      "title": "Sold / bought in other units",
+      "summary": "{count} unit(s)",
+      "summaryNone": "Base unit only",
+      "help": "Stock is always counted in {base}. Add e.g. Box = 12 {base}; leave a price empty to use the {base} price x rate.",
+      "baseUnitFallback": "base unit",
+      "baseWholesale": "Wholesale price per {base}",
+      "colUnit": "Unit",
+      "colFactor": "How many {base}",
+      "colSalePrice": "Retail price",
+      "colWholesale": "Wholesale price",
+      "pickUnit": "Pick a unit",
+      "rowHint": "1 {unit} = {factor} {base}",
+      "rowAutoPrice": "empty price → {price}",
+      "pricierWarning": "1 {unit} costs more than buying {base} separately ({total})",
+      "add": "Add unit",
+      "remove": "Remove unit",
+      "unitRequired": "Pick a unit",
+      "factorInvalid": "Enter how many (more than 0)",
+      "duplicate": "This unit is already in the list",
+      "isBase": "This is the base unit itself"
     }
   }
 }

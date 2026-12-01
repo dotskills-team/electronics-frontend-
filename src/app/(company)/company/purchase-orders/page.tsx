@@ -17,6 +17,7 @@ import { useListPurchaseOrdersQuery } from "@/features/purchase-order/api/purcha
 import { useListSuppliersQuery } from "@/features/supplier/api/supplier.api";
 import { useListLocationsQuery } from "@/features/location/api/location.api";
 import { buildPurchaseOrdersColumns } from "@/features/purchase-order/components/purchase-orders-columns";
+import { ReportLinkButton } from "@/features/reporting/components/report-link-button";
 import { COMPANY_PERMISSIONS } from "@/constants/permissions";
 
 export default function PurchaseOrdersPage() {
@@ -43,7 +44,11 @@ export default function PurchaseOrdersPage() {
 
   return (
     <CompanyPermissionGate permission={COMPANY_PERMISSIONS.PURCHASE_ORDER_READ} fallback={<PermissionDenied />}>
-      <PageHeader title={t("title")} description={t("description")} />
+      <PageHeader
+        title={t("title")}
+        description={t("description")}
+        actions={<ReportLinkButton report="purchaseRegister" />}
+      />
 
       <div className="p-3 sm:p-4">
         <div className="mb-4 flex justify-end">

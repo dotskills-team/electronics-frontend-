@@ -15,6 +15,7 @@ import { useListLocationsQuery } from "@/features/location/api/location.api";
 import { useListProductsQuery } from "@/features/product/api/product.api";
 import { buildStockTransfersColumns } from "@/features/stock-transfer/components/stock-transfers-columns";
 import { CreateStockTransferDialog } from "@/features/stock-transfer/components/create-stock-transfer-dialog";
+import { ReportLinkButton } from "@/features/reporting/components/report-link-button";
 import { COMPANY_PERMISSIONS } from "@/constants/permissions";
 
 export default function StockTransfersPage() {
@@ -42,7 +43,11 @@ export default function StockTransfersPage() {
 
   return (
     <CompanyPermissionGate permission={COMPANY_PERMISSIONS.STOCK_TRANSFER_READ} fallback={<PermissionDenied />}>
-      <PageHeader title={t("title")} description={t("description")} />
+      <PageHeader
+        title={t("title")}
+        description={t("description")}
+        actions={<ReportLinkButton report="stockReport" />}
+      />
 
       <div className="p-3 sm:p-4">
         <div className="mb-4 flex justify-end">
