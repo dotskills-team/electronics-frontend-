@@ -8,17 +8,8 @@ import { ProductThumbnail } from "@/features/product/components/product-thumbnai
 import { useListPosQuickPicksQuery } from "@/features/pos/api/pos-insights.api";
 import type { Product } from "@/types/product";
 
-const QUICK_PICK_LIMIT = 12;
+const QUICK_PICK_LIMIT = 30;
 
-/** Cycled by position so neighbouring tiles are easy to tell apart. */
-const TILE_COLORS = [
-  "border-rose-200 bg-rose-100/80 hover:border-rose-400 hover:bg-rose-200/80 dark:border-rose-900 dark:bg-rose-950/50 dark:hover:bg-rose-900/60",
-  "border-orange-200 bg-orange-100/80 hover:border-orange-400 hover:bg-orange-200/80 dark:border-orange-900 dark:bg-orange-950/50 dark:hover:bg-orange-900/60",
-  "border-amber-200 bg-amber-100/80 hover:border-amber-400 hover:bg-amber-200/80 dark:border-amber-900 dark:bg-amber-950/50 dark:hover:bg-amber-900/60",
-  "border-emerald-200 bg-emerald-100/80 hover:border-emerald-400 hover:bg-emerald-200/80 dark:border-emerald-900 dark:bg-emerald-950/50 dark:hover:bg-emerald-900/60",
-  "border-sky-200 bg-sky-100/80 hover:border-sky-400 hover:bg-sky-200/80 dark:border-sky-900 dark:bg-sky-950/50 dark:hover:bg-sky-900/60",
-  "border-violet-200 bg-violet-100/80 hover:border-violet-400 hover:bg-violet-200/80 dark:border-violet-900 dark:bg-violet-950/50 dark:hover:bg-violet-900/60",
-];
 
 interface PosQuickPicksProps {
   companyId: string;
@@ -44,7 +35,7 @@ export function PosQuickPicks({ companyId, locationId, onSelectProduct }: PosQui
     return (
       <div className="flex gap-1.5 overflow-hidden" aria-hidden="true">
         {Array.from({ length: 6 }, (_, i) => (
-          <Skeleton key={i} className="h-11 w-28 shrink-0 rounded-md" />
+          <Skeleton key={i} className="h-16 w-36 shrink-0 rounded-md" />
         ))}
       </div>
     );
@@ -57,25 +48,24 @@ export function PosQuickPicks({ companyId, locationId, onSelectProduct }: PosQui
         <Flame className="size-3 text-orange-500" aria-hidden="true" />
         {t("title")}
       </p>
-      <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
-        {data.map((product, index) => (
-          <button
-            key={product.id}
-            type="button"
-            onClick={() => onSelectProduct(product)}
-            title={`${product.name} (${product.sku})`}
-            className={`flex min-w-0 items-center gap-2 rounded-xl border px-2 py-1.5 text-left shadow-xs transition-all hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${TILE_COLORS[index % TILE_COLORS.length]}`}
-          >
-            <ProductThumbnail imageUrl={product.imageUrl} size={36} fallbackClassName="bg-white/70 text-foreground/50 dark:bg-white/10" />
-            <span className="min-w-0 flex-1">
-              <span className="block truncate text-xs font-medium text-foreground">{product.name}</span>
-              <span className="block text-[11px] font-semibold tabular-nums text-foreground/70">
+      <ul className="grid max-h-[50dvh] grid-cols-2 overflow-auto rounded-lg border bg-card[&>li]:border-b">
+        {data.map((product) => (
+          <li key={product.id}>
+            <button
+              type="button"
+              onClick={() => onSelectProduct(product)}
+              title={`${product.name} (${product.sku})`}
+              className="group flex w-full min-w-0 items-center gap-2 border-l-4 border-transparent px-2 py-1.5 text-left transition-all duration-150 hover:border-indigo-500 hover:bg-indigo-100 hover:pl-3 hover:shadow-sm focus-visible:border-indigo-500 focus-visible:bg-indigo-100 focus-visible:outline-none active:scale-[0.98] dark:hover:bg-indigo-950 dark:focus-visible:bg-indigo-950"
+            >
+              <ProductThumbnail imageUrl={product.imageUrl} size={32} fallbackClassName="bg-muted text-foreground/50" />
+              <span className="min-w-0 flex-1 truncate text-sm text-foreground">{product.name}</span>
+              <span className="shrink-0 text-sm font-semibold tabular-nums text-foreground transition-colors group-hover:text-indigo-700 dark:group-hover:text-indigo-300">
                 ৳ {Number(product.salePrice).toLocaleString("en-BD")}
               </span>
-            </span>
-          </button>
+            </button>
+          </li>
         ))}
-      </div>
+      </ul>
     </section>
   );
 }

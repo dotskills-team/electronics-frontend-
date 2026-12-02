@@ -48,9 +48,9 @@ export function PosCart({
 
   if (lines.length === 0) {
     return (
-      <div className="flex flex-col items-center gap-1.5 rounded-2xl border-2 border-dashed border-indigo-300 bg-white/70 py-10 text-center dark:border-indigo-800 dark:bg-card/60">
-        <span className="grid size-12 place-items-center rounded-full bg-indigo-100 text-indigo-600 dark:bg-indigo-950 dark:text-indigo-300">
-          <Inbox className="size-6" aria-hidden="true" />
+      <div className="flex flex-col items-center gap-1 rounded-xl border border-dashed border-indigo-300 bg-white/70 py-3 text-center dark:border-indigo-800 dark:bg-card/60">
+        <span className="grid size-8 place-items-center rounded-full bg-indigo-100 text-indigo-600 dark:bg-indigo-950 dark:text-indigo-300">
+          <Inbox className="size-4" aria-hidden="true" />
         </span>
         <p className="text-xs text-muted-foreground">{t("cartEmpty")}</p>
       </div>
