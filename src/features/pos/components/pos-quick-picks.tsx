@@ -8,7 +8,8 @@ import { ProductThumbnail } from "@/features/product/components/product-thumbnai
 import { useListPosQuickPicksQuery } from "@/features/pos/api/pos-insights.api";
 import type { Product } from "@/types/product";
 
-const QUICK_PICK_LIMIT = 30;
+/** Backend caps this at 24 (PosQuickPicksQueryDto). */
+const QUICK_PICK_LIMIT = 24;
 
 
 interface PosQuickPicksProps {
