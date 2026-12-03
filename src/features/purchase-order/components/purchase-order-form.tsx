@@ -1,5 +1,6 @@
 "use client";
 
+import { useRef, useState, type KeyboardEvent } from "react";
 import { useForm, useFieldArray, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
@@ -31,9 +32,12 @@ import {
 } from "@/features/purchase-order/schemas/purchase-order.schema";
 import { VariantPickerField } from "@/features/product/components/variant-picker-field";
 import { UnitPickerField } from "@/features/product/components/unit-picker-field";
+import { PurchaseOrderScanInput } from "@/features/purchase-order/components/purchase-order-scan-input";
 import type { Supplier } from "@/types/supplier";
 import type { Location } from "@/types/location";
 import type { Product } from "@/types/product";
+import type { ProductVariant } from "@/types/product-variant";
+import { toast } from "sonner";
 
 interface PurchaseOrderFormProps {
   companyId: string;
@@ -65,7 +69,7 @@ export function PurchaseOrderForm({
   defaultValues,
   suppliers,
   locations,
-  products,
+  products: productsProp,
   isSupplierEditable,
   isSubmitting,
   submitLabel,
@@ -91,6 +95,73 @@ export function PurchaseOrderForm({
 
   const { fields, append, remove } = useFieldArray({ control: form.control, name: "items" });
   const items = useWatch({ control: form.control, name: "items" });
+  const locationId = useWatch({ control: form.control, name: "locationId" });
+
+  // The dropdown list is capped at 200 products; a scanned product outside
+  // that list is kept here so its line's Select can still show its name.
+  const [scannedProducts, setScannedProducts] = useState<Product[]>([]);
+  const products = [
+    ...productsProp,
+    ...scannedProducts.filter((s) => !productsProp.some((p) => p.id === s.id)),
+  ];
+
+  const scanInputRef = useRef<HTMLInputElement>(null);
+
+  /**
+   * Same product (and variant) already on a line → its quantity goes up by 1
+   * and focus stays in the scan box for the next scan. Otherwise it fills the
+   * first empty line (or a new one), pre-fills the current cost price, and
+   * moves the cursor to Quantity — bulk orders are typed (e.g. 50), not
+   * scanned 50 times. Enter in Quantity/Unit cost returns to the scan box.
+   */
+  function handleScanned(product: Product, variant?: ProductVariant) {
+    if (!productsProp.some((p) => p.id === product.id)) {
+      setScannedProducts((prev) => (prev.some((p) => p.id === product.id) ? prev : [...prev, product]));
+    }
+
+    const variantId = variant?.id ?? "";
+    const label = variant ? `${product.name} (${variant.sku})` : product.name;
+    const current = form.getValues("items");
+
+    const existingIndex = current.findIndex(
+      (item) => item.productId === product.id && (item.variantId ?? "") === variantId && !item.unitId,
+    );
+    if (existingIndex >= 0) {
+      const nextQty = (Number(current[existingIndex].orderedQty) || 0) + 1;
+      form.setValue(`items.${existingIndex}.orderedQty`, String(nextQty), { shouldValidate: true });
+      toast.success(t("form.scan.qtyIncreased", { name: label, qty: nextQty }));
+      scanInputRef.current?.focus();
+      return;
+    }
+
+    const line = {
+      productId: product.id,
+      variantId,
+      unitId: "",
+      orderedQty: "1",
+      unitCost: variant?.costPrice ?? product.costPrice ?? "",
+    };
+    const emptyIndex = current.findIndex((item) => !item.productId);
+    let targetIndex: number;
+    if (emptyIndex >= 0) {
+      targetIndex = emptyIndex;
+      (Object.keys(line) as (keyof typeof line)[]).forEach((key) =>
+        form.setValue(`items.${emptyIndex}.${key}`, line[key], { shouldValidate: true }),
+      );
+    } else {
+      targetIndex = current.length;
+      append(line, { shouldFocus: false });
+    }
+    toast.success(t("form.scan.added", { name: label }));
+    // Wait for the new line to render before focusing it.
+    setTimeout(() => form.setFocus(`items.${targetIndex}.orderedQty`, { shouldSelect: true }), 0);
+  }
+
+  function backToScanOnEnter(event: KeyboardEvent<HTMLInputElement>) {
+    if (event.key !== "Enter") return;
+    event.preventDefault();
+    scanInputRef.current?.focus();
+  }
 
   const orderTotal = items.reduce((sum, item) => {
     const qty = Number(item.orderedQty) || 0;
@@ -201,6 +272,12 @@ export function PurchaseOrderForm({
             </Button>
           </CardHeader>
           <CardContent className="space-y-4">
+            <PurchaseOrderScanInput
+              ref={scanInputRef}
+              companyId={companyId}
+              disabled={!locationId}
+              onScanned={handleScanned}
+            />
             {form.formState.errors.items?.root && (
               <p className="text-sm text-destructive">{form.formState.errors.items.root.message}</p>
             )}
@@ -283,7 +360,7 @@ export function PurchaseOrderForm({
                     <FormItem>
                       <FormLabel className="sm:hidden">{t("form.orderedQty")}</FormLabel>
                       <FormControl>
-                        <Input {...itemField} type="number" step="0.0001" min="0" placeholder={t("form.orderedQtyPlaceholder")} />
+                        <Input {...itemField} onKeyDown={backToScanOnEnter} type="number" step="0.0001" min="0" placeholder={t("form.orderedQtyPlaceholder")} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -297,7 +374,7 @@ export function PurchaseOrderForm({
                     <FormItem>
                       <FormLabel className="sm:hidden">{t("form.unitCost")}</FormLabel>
                       <FormControl>
-                        <Input {...itemField} type="number" step="0.0001" min="0" placeholder={t("form.unitCostPlaceholder")} />
+                        <Input {...itemField} onKeyDown={backToScanOnEnter} type="number" step="0.0001" min="0" placeholder={t("form.unitCostPlaceholder")} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>

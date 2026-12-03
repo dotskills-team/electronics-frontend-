@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { Layers, MapPin, Plus, Search } from "lucide-react";
+import { Layers, MapPin, Mic, Plus, Search } from "lucide-react";
 
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
@@ -14,6 +14,7 @@ import { ProductThumbnail } from "@/features/product/components/product-thumbnai
 import { productUnitOptions } from "@/features/product/lib/product-units";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { useBarcodeCapture } from "@/features/pos/hooks/use-barcode-capture";
+import { useVoiceSearch } from "@/features/pos/hooks/use-voice-search";
 import { normalizeApiError } from "@/lib/api-error";
 import type { Product } from "@/types/product";
 import type { ProductVariant } from "@/types/product-variant";
@@ -65,6 +66,19 @@ export function ProductSearchInput({ companyId, locationId, onSelectProduct }: P
   const [highlightedIndex, setHighlightedIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const { recordKeystroke, resetCapture, isLikelyScan } = useBarcodeCapture();
+  const voice = useVoiceSearch({
+    onResult: (text) => {
+      // Speech engines often append a full stop; it would break the search term.
+      setValue(text.replace(/[.。]+$/, ""));
+      setHighlightedIndex(0);
+      resetCapture();
+      inputRef.current?.focus();
+    },
+    onError: (error) => {
+      toast.error(t(`voice.error.${error}`));
+      inputRef.current?.focus();
+    },
+  });
 
   const debouncedSearch = useDebouncedValue(value, 300);
   const trimmedSearch = debouncedSearch.trim();
@@ -192,8 +206,33 @@ export function ProductSearchInput({ companyId, locationId, onSelectProduct }: P
         placeholder={t("searchPlaceholder")}
         autoFocus
         autoComplete="off"
-        className="h-11 rounded-xl border-2 border-indigo-300 bg-white pl-9 shadow-sm focus-visible:border-indigo-500 focus-visible:ring-indigo-500/30 dark:border-indigo-800 dark:bg-card"
+        className={cn(
+          "h-11 rounded-xl border-2 border-indigo-300 bg-white pl-9 shadow-sm focus-visible:border-indigo-500 focus-visible:ring-indigo-500/30 dark:border-indigo-800 dark:bg-card",
+          voice.isSupported && "pr-11",
+        )}
       />
+      {voice.isSupported && (
+        <button
+          type="button"
+          onClick={() => (voice.isListening ? voice.stop() : voice.start())}
+          title={voice.isListening ? t("voice.stop") : t("voice.start")}
+          aria-label={voice.isListening ? t("voice.stop") : t("voice.start")}
+          aria-pressed={voice.isListening}
+          className={cn(
+            "absolute top-1/2 right-1.5 grid size-8 -translate-y-1/2 place-items-center rounded-lg transition-colors",
+            voice.isListening
+              ? "animate-pulse bg-rose-600 text-white"
+              : "text-indigo-500 hover:bg-indigo-50 dark:hover:bg-indigo-950",
+          )}
+        >
+          <Mic className="size-4" aria-hidden="true" />
+        </button>
+      )}
+      {voice.isListening && (
+        <div className="absolute z-30 mt-2 w-full rounded-2xl border-2 border-rose-300 bg-popover p-3 text-center text-sm text-rose-700 shadow-xl dark:border-rose-800 dark:text-rose-300">
+          {t("voice.listening")}
+        </div>
+      )}
       {value.trim() && searchErrorMessage && (
         <div className="absolute z-30 mt-1 w-full rounded-md border border-destructive/50 bg-popover p-3 text-sm text-destructive shadow-md">
           {searchErrorMessage}

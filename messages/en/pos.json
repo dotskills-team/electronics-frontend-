@@ -15,6 +15,17 @@
     },
     "scanNotFound": "No product found for the scanned code \"{code}\".",
     "scanInactive": "The product for code \"{code}\" is inactive and can't be sold.",
+    "voice": {
+      "start": "Search by voice",
+      "stop": "Stop listening",
+      "listening": "Listening… say the product name in English",
+      "error": {
+        "not-allowed": "Microphone access was blocked. Allow it from the browser's address bar.",
+        "no-speech": "Didn't hear anything. Tap the mic and try again.",
+        "network": "Voice search needs an internet connection.",
+        "other": "Voice search failed. Please try again or type instead."
+      }
+    },
     "cartEmpty": "Cart is empty. Search or scan a product to add it.",
     "variantDialog": {
       "title": "Select a variant — {name}",
