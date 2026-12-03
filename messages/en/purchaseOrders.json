@@ -63,6 +63,16 @@
       "unitCostNonNegative": "Unit cost must be zero or a positive number.",
       "lineTotal": "Line total",
       "orderTotal": "Order total",
+      "scan": {
+        "label": "Scan barcode",
+        "placeholder": "Scan a barcode (or type it and press Enter)…",
+        "selectLocationFirst": "Select a location first to start scanning",
+        "hint": "Scan once, then type the quantity and press Enter to go back to scanning. Scanning the same product again adds 1.",
+        "added": "{name} added. Enter the quantity.",
+        "qtyIncreased": "{name}: quantity is now {qty}.",
+        "notFound": "No product found for barcode \"{code}\". Add it under Products first.",
+        "inactive": "The product for barcode \"{code}\" is inactive."
+      },
       "submit": "Create order",
       "submitEdit": "Save changes",
       "cancel": "Cancel"
